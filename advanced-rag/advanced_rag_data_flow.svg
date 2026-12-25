@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1490" viewBox="0 0 1800 1490" role="img" aria-labelledby="title description">
+  <title id="title">Advanced RAG function and data flow</title>
+  <desc id="description">Visual map of indexing, query, and optional evaluation flows in the advanced-rag folder, showing function inputs and outputs.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52627a"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #182230; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #46556b; }
+      .lane-title { font-size: 21px; font-weight: 700; }
+      .node-title { font-size: 16px; font-weight: 700; }
+      .node-text { font-size: 13px; fill: #28364a; }
+      .small { font-size: 12px; fill: #46556b; }
+      .box { stroke-width: 1.5; rx: 12; }
+      .arrow { stroke: #52627a; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .dashed { stroke-dasharray: 7 6; }
+      .active { fill: #eaf3ff; stroke: #5d8fd6; }
+      .data { fill: #f0f8f2; stroke: #62a477; }
+      .store { fill: #fff5df; stroke: #d4a444; }
+      .optional { fill: #f4efff; stroke: #9773c5; }
+      .warning { fill: #fff0ed; stroke: #d77768; }
+      .lane { fill: #f8fafc; stroke: #d6deea; stroke-width: 1.5; rx: 18; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1490" fill="#ffffff"/>
+  <text x="42" y="52" class="title">Advanced RAG — function &amp; data flow</text>
+  <text x="44" y="82" class="subtitle">Green = data shape · Blue = function · Gold = persistent store · Purple = optional helper path</text>
+
+  <!-- Indexing lane -->
+  <rect x="24" y="105" width="1752" height="330" class="lane"/>
+  <text x="44" y="139" class="lane-title">1. Indexing flow (document → chunks → vector database)</text>
+
+  <rect x="34" y="171" width="195" height="218" class="box active"/>
+  <text x="48" y="198" class="node-title">main()</text>
+  <text x="48" y="224" class="node-text">
+    <tspan x="48" dy="0">Reads documents/python.txt</tspan>
+    <tspan x="48" dy="19">Input to index:</tspan>
+    <tspan x="48" dy="18">text: str</tspan>
+    <tspan x="48" dy="18">source: "python.txt"</tspan>
+    <tspan x="48" dy="24">Calls build_rag(text, source)</tspan>
+  </text>
+
+  <path d="M229 278 H246" class="arrow"/>
+  <rect x="250" y="171" width="195" height="218" class="box active"/>
+  <text x="264" y="198" class="node-title">build_rag()</text>
+  <text x="264" y="224" class="node-text">
+    <tspan x="264" dy="0">In: text: str, source: str</tspan>
+    <tspan x="264" dy="20">Orchestrates indexing:</tspan>
+    <tspan x="264" dy="19">create_chunks → embed_chunks</tspan>
+    <tspan x="264" dy="19">→ add_chunks</tspan>
+    <tspan x="264" dy="26">Returns list[EmbeddedChunk]</tspan>
+  </text>
+
+  <path d="M445 278 H462" class="arrow"/>
+  <rect x="466" y="171" width="195" height="218" class="box active"/>
+  <text x="480" y="198" class="node-title">create_chunks()</text>
+  <text x="480" y="224" class="node-text">
+    <tspan x="480" dy="0">In: text, source</tspan>
+    <tspan x="480" dy="19">chunk_size=200 words</tspan>
+    <tspan x="480" dy="19">overlap=50 words</tspan>
+    <tspan x="480" dy="25">Splits text; IDs start at 0</tspan>
+    <tspan x="480" dy="24">Out: list[Chunk]</tspan>
+    <tspan x="480" dy="19">{text, chunk_id, source}</tspan>
+  </text>
+
+  <path d="M661 278 H678" class="arrow"/>
+  <rect x="682" y="171" width="195" height="218" class="box data"/>
+  <text x="696" y="198" class="node-title">Chunk[]</text>
+  <text x="696" y="229" class="node-text">
+    <tspan x="696" dy="0">Each item:</tspan>
+    <tspan x="696" dy="22">text: str</tspan>
+    <tspan x="696" dy="20">chunk_id: int</tspan>
+    <tspan x="696" dy="20">source: str</tspan>
+    <tspan x="696" dy="29">Passed to embed_chunks()</tspan>
+  </text>
+
+  <path d="M877 278 H894" class="arrow"/>
+  <rect x="898" y="171" width="195" height="218" class="box active"/>
+  <text x="912" y="198" class="node-title">embed_chunks()</text>
+  <text x="912" y="224" class="node-text">
+    <tspan x="912" dy="0">In: list[Chunk]</tspan>
+    <tspan x="912" dy="21">For each chunk:</tspan>
+    <tspan x="912" dy="19">create_embedding(text)</tspan>
+    <tspan x="912" dy="26">Copies text, source, ID;</tspan>
+    <tspan x="912" dy="19">adds vector embedding</tspan>
+    <tspan x="912" dy="24">Out: list[EmbeddedChunk]</tspan>
+  </text>
+
+  <path d="M1093 278 H1110" class="arrow"/>
+  <rect x="1114" y="171" width="195" height="218" class="box data"/>
+  <text x="1128" y="198" class="node-title">EmbeddedChunk[]</text>
+  <text x="1128" y="229" class="node-text">
+    <tspan x="1128" dy="0">Each item:</tspan>
+    <tspan x="1128" dy="22">text: str</tspan>
+    <tspan x="1128" dy="20">source: str</tspan>
+    <tspan x="1128" dy="20">chunk_id: int</tspan>
+    <tspan x="1128" dy="20">embedding: list[float]</tspan>
+  </text>
+
+  <path d="M1309 278 H1326" class="arrow"/>
+  <rect x="1330" y="171" width="195" height="218" class="box active"/>
+  <text x="1344" y="198" class="node-title">add_chunks()</text>
+  <text x="1344" y="224" class="node-text">
+    <tspan x="1344" dy="0">In: list[EmbeddedChunk]</tspan>
+    <tspan x="1344" dy="22">Builds parallel arrays:</tspan>
+    <tspan x="1344" dy="19">IDs, documents, embeddings,</tspan>
+    <tspan x="1344" dy="19">metadata {source, chunk_id}</tspan>
+    <tspan x="1344" dy="25">Chroma collection.upsert()</tspan>
+    <tspan x="1344" dy="19">Out: None (persisted)</tspan>
+  </text>
+
+  <path d="M1525 278 H1542" class="arrow"/>
+  <rect x="1546" y="171" width="205" height="218" class="box store"/>
+  <text x="1560" y="198" class="node-title">ChromaDB collection</text>
+  <text x="1560" y="229" class="node-text">
+    <tspan x="1560" dy="0">Persistent: ./chromadb</tspan>
+    <tspan x="1560" dy="22">Collection: documents</tspan>
+    <tspan x="1560" dy="27">ID: "{source}_{chunk_id}"</tspan>
+    <tspan x="1560" dy="22">Stores document text, vector,</tspan>
+    <tspan x="1560" dy="19">and source/chunk metadata</tspan>
+  </text>
+
+  <!-- Query lane -->
+  <rect x="24" y="455" width="1752" height="440" class="lane"/>
+  <text x="44" y="490" class="lane-title">2. Query flow (query → hybrid candidates → reranking → answer)</text>
+
+  <rect x="34" y="520" width="195" height="230" class="box data"/>
+  <text x="48" y="547" class="node-title">User query</text>
+  <text x="48" y="578" class="node-text">
+    <tspan x="48" dy="0">query: str</tspan>
+    <tspan x="48" dy="25">main() sends it to</tspan>
+    <tspan x="48" dy="19">retrieve(query, top_k=5)</tspan>
+    <tspan x="48" dy="28">Also passed to reranker</tspan>
+    <tspan x="48" dy="19">and answer generator</tspan>
+  </text>
+
+  <path d="M229 634 H246" class="arrow"/>
+  <rect x="250" y="520" width="195" height="230" class="box active"/>
+  <text x="264" y="547" class="node-title">retrieve()</text>
+  <text x="264" y="578" class="node-text">
+    <tspan x="264" dy="0">In: query: str, top_k=5</tspan>
+    <tspan x="264" dy="23">Orchestrates query embedding,</tspan>
+    <tspan x="264" dy="19">Chroma search, scoring, sort,</tspan>
+    <tspan x="264" dy="19">trim, and rerank</tspan>
+    <tspan x="264" dy="27">Out: up to 3 candidates</tspan>
+    <tspan x="264" dy="19">(hard-coded rerank top_k=3)</tspan>
+  </text>
+
+  <path d="M445 634 H462" class="arrow"/>
+  <rect x="466" y="520" width="195" height="230" class="box active"/>
+  <text x="480" y="547" class="node-title">create_embedding()</text>
+  <text x="480" y="578" class="node-text">
+    <tspan x="480" dy="0">In: query: str</tspan>
+    <tspan x="480" dy="23">Calls embeddings API using</tspan>
+    <tspan x="480" dy="19">configured EMBED_MODEL</tspan>
+    <tspan x="480" dy="27">Out: query_embedding</tspan>
+    <tspan x="480" dy="19">list[float]</tspan>
+  </text>
+
+  <path d="M661 634 H678" class="arrow"/>
+  <rect x="682" y="520" width="195" height="230" class="box active"/>
+  <text x="696" y="547" class="node-title">search()</text>
+  <text x="696" y="578" class="node-text">
+    <tspan x="696" dy="0">In: query_embedding, top_k</tspan>
+    <tspan x="696" dy="24">collection.query(</tspan>
+    <tspan x="696" dy="19">query_embeddings=[vector],</tspan>
+    <tspan x="696" dy="19">n_results=top_k)</tspan>
+    <tspan x="696" dy="27">Out: Chroma result dictionary</tspan>
+  </text>
+
+  <path d="M877 634 H894" class="arrow"/>
+  <rect x="898" y="520" width="195" height="230" class="box store"/>
+  <text x="912" y="547" class="node-title">ChromaDB results</text>
+  <text x="912" y="578" class="node-text">
+    <tspan x="912" dy="0">Nested first result group:</tspan>
+    <tspan x="912" dy="23">documents: list[list[str]]</tspan>
+    <tspan x="912" dy="20">metadatas: list[list[dict]]</tspan>
+    <tspan x="912" dy="20">distances: list[list[float]]</tspan>
+    <tspan x="912" dy="27">Metadata has source + chunk_id</tspan>
+  </text>
+
+  <path d="M1093 634 H1110" class="arrow"/>
+  <rect x="1114" y="520" width="195" height="230" class="box active"/>
+  <text x="1128" y="547" class="node-title">retrieve(): scoring</text>
+  <text x="1128" y="578" class="node-text">
+    <tspan x="1128" dy="0">Per document:</tspan>
+    <tspan x="1128" dy="22">semantic = 1 / (1 + distance)</tspan>
+    <tspan x="1128" dy="22">keyword = keyword_score(</tspan>
+    <tspan x="1128" dy="19">query: str, text: str)</tspan>
+    <tspan x="1128" dy="22">combined = .7 * semantic</tspan>
+    <tspan x="1128" dy="19">+ .3 * keyword</tspan>
+    <tspan x="1128" dy="24">Sort descending; trim top_k</tspan>
+  </text>
+
+  <path d="M1309 634 H1326" class="arrow"/>
+  <rect x="1330" y="520" width="195" height="230" class="box data"/>
+  <text x="1344" y="547" class="node-title">Candidate[]</text>
+  <text x="1344" y="578" class="node-text">
+    <tspan x="1344" dy="0">text: str</tspan>
+    <tspan x="1344" dy="20">source: str</tspan>
+    <tspan x="1344" dy="20">chunk_id: int</tspan>
+    <tspan x="1344" dy="20">semantic_score: float</tspan>
+    <tspan x="1344" dy="20">keyword_score: float</tspan>
+    <tspan x="1344" dy="20">combined_score: float</tspan>
+  </text>
+
+  <path d="M1525 634 H1542" class="arrow"/>
+  <rect x="1546" y="520" width="205" height="230" class="box active"/>
+  <text x="1560" y="547" class="node-title">rerank()</text>
+  <text x="1560" y="578" class="node-text">
+    <tspan x="1560" dy="0">In: query + candidates</tspan>
+    <tspan x="1560" dy="22">LLM scores each text 0–100</tspan>
+    <tspan x="1560" dy="22">Adds rerank_score: float</tspan>
+    <tspan x="1560" dy="22">Sorts descending; top_k=3</tspan>
+    <tspan x="1560" dy="26">Out: RankedCandidate[]</tspan>
+  </text>
+
+  <path d="M1648 750 V780 H1395" class="arrow"/>
+  <rect x="1114" y="780" width="280" height="90" class="box data"/>
+  <text x="1128" y="807" class="node-title">generate_answer(query, results)</text>
+  <text x="1128" y="833" class="node-text">
+    <tspan x="1128" dy="0">Joins result["text"] into context; chat model returns answer: str</tspan>
+    <tspan x="1128" dy="19">Prompt instructs model to use only retrieved context</tspan>
+  </text>
+  <path d="M1394 825 H1432" class="arrow"/>
+  <rect x="1438" y="780" width="313" height="90" class="box data"/>
+  <text x="1452" y="807" class="node-title">main() displays answer</text>
+  <text x="1452" y="835" class="node-text">The loop accepts another query or exits on "exit" / "quit".</text>
+
+  <text x="44" y="851" class="small">Scoring formula and keyword_score() describe the active advanced_rag.retrieve() path; retriever.hybrid_search() is separate.</text>
+
+  <!-- Optional helpers and evaluation -->
+  <rect x="24" y="915" width="1752" height="535" class="lane"/>
+  <text x="44" y="950" class="lane-title">3. Optional helpers &amp; evaluation (not called by main())</text>
+
+  <rect x="44" y="980" width="400" height="185" class="box optional"/>
+  <text x="62" y="1010" class="node-title">cosine_similarity(vector1, vector2)</text>
+  <text x="62" y="1042" class="node-text">
+    <tspan x="62" dy="0">In: two numeric vectors (list[float])</tspan>
+    <tspan x="62" dy="22">Converts to NumPy arrays and computes cosine similarity.</tspan>
+    <tspan x="62" dy="22">Out: float</tspan>
+  </text>
+
+  <rect x="470" y="980" width="400" height="185" class="box optional"/>
+  <text x="488" y="1010" class="node-title">semantic_search(query, chunks, top_k=5)</text>
+  <text x="488" y="1042" class="node-text">
+    <tspan x="488" dy="0">In: query: str, list[EmbeddedChunk]</tspan>
+    <tspan x="488" dy="22">Embeds query; cosine-scores each chunk.</tspan>
+    <tspan x="488" dy="22">Intended out: text/source/chunk_id/semantic_score dictionaries.</tspan>
+    <tspan x="488" dy="22">Currently fails during sort; see warning below.</tspan>
+  </text>
+
+  <rect x="896" y="980" width="400" height="185" class="box optional"/>
+  <text x="914" y="1010" class="node-title">hybrid_search(query, chunks, top_k=5, ...)</text>
+  <text x="914" y="1042" class="node-text">
+    <tspan x="914" dy="0">In: query: str, list[EmbeddedChunk], score weights</tspan>
+    <tspan x="914" dy="22">Intended: semantic + keyword weighted scores per chunk.</tspan>
+    <tspan x="914" dy="22">Intended out: sorted top-k candidate dictionaries.</tspan>
+    <tspan x="914" dy="22">Currently fails in keyword_score; see warning below.</tspan>
+  </text>
+
+  <rect x="1322" y="980" width="420" height="185" class="box active"/>
+  <text x="1340" y="1010" class="node-title">evaluate_retrieval(results, expected_chunk_id)</text>
+  <text x="1340" y="1042" class="node-text">
+    <tspan x="1340" dy="0">In: result dictionaries with chunk_id + expected ID</tspan>
+    <tspan x="1340" dy="22">Checks whether expected ID is present in the results.</tspan>
+    <tspan x="1340" dy="22">Out: bool</tspan>
+    <tspan x="1340" dy="22">Standalone helper; main() does not call it.</tspan>
+  </text>
+
+  <rect x="44" y="1190" width="1698" height="220" class="box warning"/>
+  <text x="66" y="1223" class="node-title">Current code issues in optional retriever.py paths</text>
+  <text x="66" y="1260" class="node-text">
+    <tspan x="66" dy="0">semantic_search(): stores the value as "sematic_score" but sorts by "semantic_score" → KeyError.</tspan>
+    <tspan x="66" dy="30">hybrid_search(): passes query_embedding (list[float]) to keyword_score(), which expects a query string and calls .lower() → AttributeError.</tspan>
+    <tspan x="66" dy="30">Neither helper is called by main(); the active query path is retrieve() in advanced_rag.py.</tspan>
+  </text>
+
+  <text x="44" y="1470" class="small">Source: functions and call sites under agent-loop/advanced-rag. Boxes show the data passed between calls.</text>
+</svg>
