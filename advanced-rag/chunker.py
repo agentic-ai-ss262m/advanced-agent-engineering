@@ -13,7 +13,7 @@ def create_chunks(text, source, chunk_size=200, overlap=50):
         start += chunk_size - overlap
         chunk_id += 1
 
-    print("----Chunks created----")
-    for chunk in chunks:
-        print(f"{chunk['text']}\n")
+    # print("----Chunks created----")
+    # for chunk in chunks:
+    #     print(f"{chunk['text']}\n")
     return chunks
